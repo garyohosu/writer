@@ -3,6 +3,7 @@ from __future__ import annotations
 import subprocess
 import tempfile
 import time
+import os
 from pathlib import Path
 
 
@@ -33,12 +34,19 @@ class CodexCLI:
             attempts = max(1, self.max_attempts)
 
             for attempt in range(1, attempts + 1):
+                # Prefer the Codex ChatGPT OAuth profile.  OpenClaw cron jobs
+                # may inject an unrelated/stale API key, which makes Codex
+                # ignore the valid OAuth credentials in ~/.codex/auth.json.
+                env = os.environ.copy()
+                for key in ("OPENAI_API_KEY", "OPENAI_ORG_ID", "OPENAI_PROJECT_ID"):
+                    env.pop(key, None)
                 result = subprocess.run(
                     [self.executable, "exec", "--output-last-message", str(out_path), "-"],
                     input=prompt,
                     capture_output=True,
                     text=True,
                     encoding="utf-8",
+                    env=env,
                 )
                 last_result = result
 
