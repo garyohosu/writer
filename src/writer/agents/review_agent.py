@@ -47,8 +47,8 @@ class ReviewAgent:
 【作品】
 タイトル: {story.title}
 要約: {story.summary}
-本文（冒頭500字）:
-{story.body[:500]}
+本文（全文）:
+{story.body}
 
 【審査条件】
 禁止語: {banned_str}
